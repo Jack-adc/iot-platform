@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  iot-server:
+    build: .
+    environment:
+      - MQTT_URL=tcp://mosquitto:1883
+      - SQLITE_DSN=/data/iot.db
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    depends_on:
+      - mosquitto
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    ports:
+      - "1883:1883"
+    volumes:
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
