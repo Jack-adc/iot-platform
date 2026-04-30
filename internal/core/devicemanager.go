@@ -73,7 +73,7 @@ func (d *DeviceManager) ListDevices() []Device {
 // loop 处理消息：把接收到的 telemetry 写入持久化存储并忽略解析错误
 func (d *DeviceManager) loop() {
     for m := range d.msgCh {
-        if d.store != nil {
+        if d.store != nil {                                        
             _ = d.store.SaveTelemetry(m.Topic, m.Payload)
         }
         // 试图解析为 JSON 以便将来扩展规则引擎

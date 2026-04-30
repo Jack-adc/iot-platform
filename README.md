@@ -16,6 +16,26 @@
 go run ./cmd/server
 ```
 
+MQTT 代理（协议网关）
+-------------------
+
+本项目提供一个简单的 MQTT TCP 代理（透明代理）作为协议网关的一个选项。代理不会解析 MQTT 协议，仅在 TCP 层进行转发，适用于把设备连接本地端口再转发到后端 MQTT Broker 的场景。
+
+环境变量：
+- `INGRESS_MQTT_ADDR`：如果设置并非空（例如 `:1883`），服务会启动 MQTT TCP 代理并监听该地址。
+- `ENABLE_MQTT_PROXY`：如果设置为 `1` 或 `true`，会在默认端口 `:1883` 启动代理（等价于 `INGRESS_MQTT_ADDR=":1883"`）。
+- `UPSTREAMS`：当代理启用且设置了 `UPSTREAMS`（逗号分隔 host:port 列表）时，代理会基于内部负载均衡器选择上游并把连接转发到选中的上游；如果未设置 `UPSTREAMS`，代理会尝试使用 `MQTT_URL` 作为上游地址。
+
+示例（在本机同时运行 mosquitto）：
+
+```bash
+# 在背景启动本地 mosquitto
+docker run -d --name mosquitto -p 1883:1883 eclipse-mosquitto:2.0
+
+# 启动服务并启用 MQTT 代理（代理转发到 mosquitto）
+INGRESS_MQTT_ADDR=":1883" MQTT_URL=tcp://localhost:1883 go run ./cmd/server
+```
+
 示例请求
 
 - 健康检查:
