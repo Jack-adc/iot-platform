@@ -6,11 +6,13 @@ package pubsub
 import (
 	"testing"
 	"time"
+
+	"github.com/example/iot-platform/internal/bus"
 )
 
 func TestBrokerPublishSubscribe(t *testing.T) {
 	b := NewBroker()
-	ch := make(chan Message, 1)
+	ch := make(chan bus.Message, 1)
 	b.Subscribe("test-topic", ch)
 
 	payload := []byte("hello")
